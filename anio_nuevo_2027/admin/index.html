@@ -1,0 +1,30 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="robots" content="noindex"><title>Bloc de deseos 2027</title>
+<style>
+body{margin:0;background:#0b1a4a;color:#2b2110;font:16px/1.6 Georgia,serif;padding:16px}
+main{max-width:720px;margin:auto;background:#fbf3df;padding:24px;border-left:8px double #c0489a;border-radius:4px}
+input,button{font:inherit;padding:8px 12px;margin:3px}article{border-bottom:1px solid #c9b88f;padding:12px 0}p{white-space:pre-wrap;overflow-wrap:anywhere}h3{margin:20px 0 0}
+</style></head><body><main>
+<h1>Bloc de deseos</h1>
+<form id="login"><input id="mail" type="email" placeholder="Correo" required><input id="pass" type="password" placeholder="Contraseña" required><button>Entrar</button><p id="msg" role="alert"></p></form>
+<div id="panel" hidden><b id="count"></b><br><input id="q" placeholder="Buscar nombre o palabra"><button id="txt">TXT</button><button id="csv">CSV (Excel)</button><button id="bye">Salir</button><div id="list"></div></div>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script><script src="../config.js"></script>
+<script>
+const $=s=>document.querySelector(s),db=supabase.createClient(SUPABASE_URL,SUPABASE_KEY);let rows=[],channel;
+const el=(tag,text,parent)=>{const e=document.createElement(tag);e.textContent=text;parent.append(e);return e};
+async function load(){const all=[];for(let i=0;;i+=1000){const {data,error}=await db.from('deseos').select('*').order('fecha',{ascending:false}).order('hora',{ascending:false}).range(i,i+999);if(error){$('#count').textContent='No se pudo cargar: '+error.message;return}all.push(...data);if(data.length<1000)break}rows=all;draw()}
+function draw(){const q=$('#q').value.toLowerCase(),list=$('#list');list.textContent='';$('#count').textContent='Deseos recibidos: '+rows.length;let day;
+ rows.filter(r=>(r.nombre+' '+r.deseo).toLowerCase().includes(q)).forEach(r=>{if(r.fecha!==day)el('h3',day=r.fecha,list);const a=el('article','',list);el('b',r.nombre+' · '+r.hora+' (Perú)',a);el('p',r.deseo,a);
+ el('button','Copiar',a).onclick=()=>navigator.clipboard.writeText(`${r.nombre} (${r.fecha} ${r.hora}): ${r.deseo}`);
+ el('button','Eliminar',a).onclick=async()=>{if(!confirm('¿Eliminar este deseo?'))return;const {error}=await db.from('deseos').delete().eq('id',r.id);error?alert(error.message):load()}})}
+function save(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+text],{type:'text/plain'}));a.download=name;a.click()}
+const cell=v=>'"'+String(v).replace(/^[=+\-@\t\r]/,"'$&").replace(/"/g,'""')+'"';
+$('#txt').onclick=()=>save('deseos.txt',rows.map(r=>`${r.fecha} ${r.hora} - ${r.nombre}\n${r.deseo}\n`).join('\n'));
+$('#csv').onclick=()=>save('deseos.csv',['id,nombre,deseo,fecha,hora',...rows.map(r=>[r.id,r.nombre,r.deseo,r.fecha,r.hora].map(cell).join(','))].join('\r\n'));
+$('#q').oninput=draw;
+async function enter(){const {data}=await db.auth.getSession();if(!data.session)return;$('#login').hidden=true;$('#panel').hidden=false;load();
+ channel=db.channel('d').on('postgres_changes',{event:'*',schema:'public',table:'deseos'},load).subscribe()}
+$('#login').onsubmit=async e=>{e.preventDefault();const {error}=await db.auth.signInWithPassword({email:$('#mail').value,password:$('#pass').value});error?$('#msg').textContent='Correo o contraseña incorrectos.':enter()};
+$('#bye').onclick=async()=>{await db.auth.signOut();location.reload()};
+enter();
+</script></body></html>

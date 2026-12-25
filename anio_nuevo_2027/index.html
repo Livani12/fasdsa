@@ -1,0 +1,149 @@
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Un nuevo universo te espera · 2027</title>
+<link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;500&family=Unbounded:wght@600;800&display=swap" rel="stylesheet">
+<style>
+:root{--gold:#ffcf5a;--violet:#7a48e8;--blue:#0b1a4a}
+*{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#02030a;color:#fff;font:300 17px/1.5 Outfit,sans-serif}
+canvas{position:fixed;inset:0}#fx{pointer-events:none;z-index:1}
+section{position:fixed;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px 20px 180px;overflow:auto}
+section.on{display:flex}section>*{flex-shrink:0;max-width:640px}
+h1,h2{font:800 clamp(1.6rem,6vw,3.2rem)/1.2 Unbounded,sans-serif;text-shadow:0 0 24px var(--violet)}
+.gold{color:var(--gold);text-shadow:0 0 18px #ffab2e}
+input,textarea,button{font:inherit;border-radius:12px;padding:12px 18px}
+input{background:#0b1a4acc;color:#fff;border:1px solid var(--violet);text-align:center;width:min(320px,100%)}
+button{border:0;cursor:pointer;background:var(--gold);color:#1a1200;font-weight:500;box-shadow:0 0 22px #ffcf5a88}
+textarea{width:min(440px,100%);height:200px;background:repeating-linear-gradient(#fbf3df 0 29px,#d8c9a3 30px);color:#2b2110;line-height:30px;border:0;border-radius:4px;box-shadow:0 18px 40px #000a;transition:transform .3s}
+textarea:focus{transform:rotate(-.6deg) scale(1.02)}
+#top{position:fixed;z-index:5;right:10px;top:calc(10px + env(safe-area-inset-top));display:flex;gap:8px}
+#top button{padding:6px 12px;background:#0b1a4add;color:#fff;box-shadow:none}
+#livani{position:fixed;z-index:3;left:10px;bottom:calc(10px + env(safe-area-inset-bottom));width:clamp(88px,17vw,220px);text-align:center;display:none;font:600 .8rem Unbounded,sans-serif;color:var(--gold)}
+#livani video{width:100%;aspect-ratio:9/16;object-fit:cover;border-radius:16px;border:2px solid var(--gold);box-shadow:0 0 30px #7a48e8aa}
+#flash{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:4}
+#place{position:fixed;z-index:3;top:12%;width:100%;text-align:center;font:600 1.5rem Unbounded,sans-serif;pointer-events:none}
+#env{position:relative;width:240px;height:150px;background:#e9dcc0;border-radius:6px;opacity:0}
+#flap{position:absolute;inset:0 0 45% 0;background:#cdb88e;clip-path:polygon(0 0,100% 0,50% 100%);transform-origin:top;transform:rotateX(180deg);z-index:2}
+#letter{position:absolute;width:190px;height:110px;left:25px;top:-150px;background:#fbf3df;color:#2b2110;font-size:11px;overflow:hidden;padding:8px}
+#star{position:fixed;width:14px;height:14px;border-radius:50%;background:#fff;box-shadow:0 0 30px 12px var(--gold);opacity:0;left:50%;top:40%;z-index:3}
+#big{font:800 clamp(4rem,22vw,11rem)/1 Unbounded,sans-serif;color:var(--gold);text-shadow:1px 1px #c8901f,2px 2px #b87f18,3px 3px #a66f12,4px 4px #94600d,5px 5px #825208,6px 6px #704505,0 0 40px #ffcf5a}
+#load{z-index:9;background:#02030a}
+</style></head><body>
+<canvas id="gl"></canvas><canvas id="fx"></canvas><div id="flash"></div><div id="place" class="gold"></div><div id="star"></div>
+<div id="top"><button id="skip" hidden>Omitir</button><button id="snd">Sonido: sí</button></div>
+<div id="livani"><video src="assets/livani.mp4" poster="assets/livani.jpg" muted loop playsinline></video>LIVANI</div>
+<section id="load" class="on"><h2>Preparando tu universo…</h2></section>
+<section id="start"><h1>Un nuevo universo te espera</h1><input id="name" maxlength="40" placeholder="Escribe tu nombre" aria-label="Tu nombre"><button id="go">Comenzar viaje</button></section>
+<section id="hello"><h1 class="gold" id="h1"></h1><p>Un nuevo año, un nuevo comienzo y un universo lleno de posibilidades</p><button id="toWish">Escribir mi deseo</button></section>
+<section id="wish"><h2>Escribe una meta o un deseo para este 2027</h2><textarea id="text" maxlength="1000" aria-label="Tu deseo" placeholder="Querido universo…"></textarea><p>El creador de la página recibirá tu deseo de forma privada.</p><p id="err" class="gold" role="alert"></p><button id="send">Enviar mi deseo al universo</button></section>
+<section id="fly"><div id="env"><div id="letter"></div><div id="flap"></div></div><h2 id="sent" style="opacity:0;font-size:1.3rem">Tu deseo ya está viajando por el universo. Ahora depende de ti hacerlo realidad</h2><button id="party" hidden>Celebrar el Año Nuevo</button></section>
+<section id="feast"><div id="big">2027</div><h2 id="h2"></h2><p>Que este nuevo año esté lleno de salud, felicidad, nuevas oportunidades y sueños cumplidos. Que cada meta que te propongas se convierta en una realidad y que nunca te falten motivos para sonreír</p><button id="toMeme">Hay una sorpresa más</button></section>
+<section id="meme" style="justify-content:flex-start;padding-top:70px"><h2 id="six" class="gold">¿Six… seven?</h2><div id="end" hidden><h2>¡Adiós, 2026! ¡Bienvenido, 2027!</h2><p style="margin:14px"><button onclick="location.reload()">Reiniciar</button> <button id="share">Compartir</button></p></div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script src="config.js"></script>
+<script>
+const $=s=>document.querySelector(s), R=(a=1)=>(Math.random()-.5)*2*a;
+const low=(navigator.hardwareConcurrency||4)<=4||matchMedia('(prefers-reduced-motion:reduce)').matches;
+let name='', mode='space', party=false, AC, out, sound=true;
+const show=id=>{document.querySelectorAll('section').forEach(s=>s.classList.toggle('on',s.id===id));if(id)gsap.from('#'+id+'>*:not(#env):not(#sent)',{opacity:0,y:20,stagger:.15})};
+
+// ---- Audio original sintetizado ----
+function tone(f,d=1,v=.1,type='sine',to=f,at=0){if(!AC)return;const t=AC.currentTime+at,o=AC.createOscillator(),g=AC.createGain();o.type=type;o.frequency.setValueAtTime(f,t);o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(.001,t);g.gain.exponentialRampToValueAtTime(v,t+Math.min(.3,d/4));g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(out);o.start(t);o.stop(t+d)}
+function noise(d,v,cut){if(!AC)return;const b=AC.createBuffer(1,AC.sampleRate*d,AC.sampleRate),a=b.getChannelData(0);for(let i=0;i<a.length;i++)a[i]=R()*(1-i/a.length)**2;const s=AC.createBufferSource(),f=AC.createBiquadFilter(),g=AC.createGain();s.buffer=b;f.type='lowpass';f.frequency.value=cut;g.gain.value=v;s.connect(f).connect(g).connect(out);s.start()}
+const chords={space:[110,165,220,330],wish:[262,330,392,494],party:[392,494,587,784],meme:[196,247,294,370]};
+function music(){const c=chords[mode];c.forEach((f,i)=>tone(f,4,.035,'sine',f,mode==='space'?0:i*.5));if(mode==='meme')for(let i=0;i<8;i++)tone(220,.18,.2,'triangle',80,i*.45)}
+function audio(){if(AC)return;AC=new (window.AudioContext||window.webkitAudioContext)();out=AC.createGain();out.connect(AC.destination);music();setInterval(music,3800)}
+$('#snd').onclick=()=>{audio();sound=!sound;out.gain.value=sound?1:0;$('#snd').textContent='Sonido: '+(sound?'sí':'no')};
+
+// ---- Escena 3D ----
+const ren=new THREE.WebGLRenderer({canvas:$('#gl'),antialias:!low});ren.setPixelRatio(Math.min(devicePixelRatio,low?1:2));
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.1,500);cam.position.z=9;
+scene.add(new THREE.AmbientLight(0x35406a,.9));const sun=new THREE.DirectionalLight(0xfff1d6,1.4);sun.position.set(5,3,6);scene.add(sun);
+const mgr=new THREE.LoadingManager(),tl0=new THREE.TextureLoader(mgr),earthT=tl0.load('assets/earth.jpg'),moonT=tl0.load('assets/moon.jpg');
+mgr.onLoad=()=>show('start');
+const glow=(color)=>{const c=document.createElement('canvas');c.width=c.height=128;const x=c.getContext('2d'),g=x.createRadialGradient(64,64,0,64,64,64);g.addColorStop(0,color);g.addColorStop(1,'transparent');x.fillStyle=g;x.fillRect(0,0,128,128);return new THREE.CanvasTexture(c)};
+function points(n,fn,size,color){const p=[];for(let i=0;i<n;i++)p.push(...fn(i));const g=new THREE.BufferGeometry();g.setAttribute('position',new THREE.Float32BufferAttribute(p,3));const m=new THREE.Points(g,new THREE.PointsMaterial({size,color,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));scene.add(m);return m}
+const stars=points(low?1200:4000,()=>[R(90),R(90),-10-Math.random()*90],.25,0xdfe8ff);
+const galaxy=points(low?600:2000,i=>{const r=Math.random()*9,a=r*.8+(i%3)*2.09+R(.25);return [Math.cos(a)*r,Math.sin(a)*r*.45,R(.3)]},.09,0xb99cff);galaxy.position.set(9,8,-30);
+[['#6b3fd455',-18,6],['#1c4fd855',16,-10],['#c0489a33',5,14]].forEach(([c,x,y])=>{const s=new THREE.Sprite(new THREE.SpriteMaterial({map:glow(c),depthWrite:false}));s.position.set(x,y,-40);s.scale.set(50,40,1);scene.add(s)});
+const ball=(r,o,parent=scene)=>{const m=new THREE.Mesh(new THREE.SphereGeometry(r,48,48),new THREE.MeshStandardMaterial({roughness:.85,...o}));parent.add(m);return m};
+const A=ball(1.5,{map:moonT,color:0xff9a66}),B=ball(1.2,{map:moonT,color:0x77a8ff});A.position.set(-6,1,0);B.position.set(6,-1,0);
+const earth=ball(2,{map:earthT});earth.visible=false;
+const halo=new THREE.Sprite(new THREE.SpriteMaterial({map:glow('#4aa3ff66'),depthWrite:false,blending:THREE.AdditiveBlending}));halo.scale.set(6,6,1);halo.visible=false;scene.add(halo);
+const LAT=-18.01*Math.PI/180,LON=-70.25*Math.PI/180,ph=LON+Math.PI;
+const pin=ball(.022,{color:0xffcf5a,emissive:0xffaa00},earth);pin.position.set(-Math.cos(ph)*Math.cos(LAT),Math.sin(LAT),Math.sin(ph)*Math.cos(LAT)).multiplyScalar(2.01);
+const rockG=new THREE.IcosahedronGeometry(.12,0),rockM=new THREE.MeshStandardMaterial({color:0x7a5a48,emissive:0xff4b00,emissiveIntensity:.8,flatShading:true});
+const rocks=new THREE.Group();scene.add(rocks);for(let i=0;i<(low?90:260);i++){const m=new THREE.Mesh(rockG,rockM);m.userData={d:new THREE.Vector3(R(),R(),R()).normalize(),k:.3+Math.random()};m.scale.setScalar(.4+Math.random()*1.6);rocks.add(m)}
+rocks.visible=false;const boom={r:0};
+const ring=new THREE.Mesh(new THREE.TorusGeometry(1,.035,8,90),new THREE.MeshBasicMaterial({color:0xffd9a0,transparent:true,opacity:0}));ring.rotation.x=1.2;scene.add(ring);
+
+// ---- Cuy del Six Seven (personaje original) ----
+const cuy=new THREE.Group();cuy.visible=false;scene.add(cuy);
+const part=(r,c,x,y,z,sy=1,p=cuy)=>{const m=ball(r,{color:c},p);m.position.set(x,y,z);m.scale.y=sy;return m};
+part(1,0xc97b35,0,-.6,0,1.15);part(.7,0xfff1dc,0,-.7,.5,1.1);part(.75,0xc97b35,0,.7,.1);part(.4,0xfff1dc,0,.52,.62,.8);part(.09,0x3a1a10,0,.67,1);
+const eyes=[-.3,.3].map(x=>part(.11,0x08080c,x,.93,.72));[-.6,.6].forEach(x=>part(.24,0x8a4a22,x,1.25,0));[-.45,.45].forEach(x=>part(.3,0x8a4a22,x,-1.65,.4,.6));
+const hat=new THREE.Mesh(new THREE.ConeGeometry(.3,.7,24),new THREE.MeshStandardMaterial({color:0x7a48e8}));hat.position.set(0,1.7,0);cuy.add(hat);
+const label=t=>{const c=document.createElement('canvas');c.width=256;c.height=128;const x=c.getContext('2d');x.font='800 84px sans-serif';x.textAlign='center';x.fillStyle='#ffcf5a';x.shadowColor='#ff9d00';x.shadowBlur=18;x.fillText(t,128,94);const s=new THREE.Sprite(new THREE.SpriteMaterial({map:new THREE.CanvasTexture(c),transparent:true,depthTest:false}));s.scale.set(1.3,.65,1);return s};
+const hands=[['2026',-1.35],['2027',1.35]].map(([t,x])=>{const h=new THREE.Group();part(.27,0xfff1dc,0,0,0,.7,h);const l=label(t);l.position.y=.55;h.add(l);h.position.set(x,-.4,.6);h.userData.l=l;cuy.add(h);return h});
+
+// ---- Película ----
+let film;
+function play(){const place=t=>{$('#place').textContent=t};
+ film=gsap.timeline({onComplete:hello});
+ film.call(()=>tone(60,5,.15,'sawtooth',200))
+ .to(A.position,{x:-1.4,y:0,duration:5,ease:'power2.in'},0).to(B.position,{x:1.1,y:0,duration:5,ease:'power2.in'},0).to(cam.position,{z:11,duration:5},0)
+ .call(()=>{A.visible=B.visible=false;rocks.visible=true;noise(3,.9,700);tone(90,2.5,.5,'sine',25)})
+ .fromTo('#flash',{opacity:1},{opacity:0,duration:1.2,immediateRender:false})
+ .fromTo(boom,{r:.5},{r:8,duration:2.5,ease:'expo.out'},'<')
+ .fromTo(ring.scale,{x:1,y:1,z:1},{x:12,y:12,z:12,duration:2.5,immediateRender:false},'<').fromTo(ring.material,{opacity:1},{opacity:0,duration:2.5,immediateRender:false},'<')
+ .to(boom,{r:2,duration:4,ease:'power2.inOut'})
+ .call(()=>{rocks.visible=false;earth.visible=halo.visible=true;place('Nace el 2027');[262,330,392,523,659].forEach((f,i)=>tone(f,4,.09,'sawtooth',f,i*.25))})
+ .fromTo('#flash',{opacity:.8},{opacity:0,duration:1,immediateRender:false})
+ .fromTo(earth.rotation,{x:0,y:-Math.PI*4},{x:LAT,y:-(LON+Math.PI/2),duration:5,ease:'power2.out'},'<')
+ .call(place,['Sudamérica']).to(cam.position,{z:6,duration:2.5}).call(place,['Perú']).to(cam.position,{z:3.8,duration:2.5}).call(place,['Tacna, Perú']).to(cam.position,{z:2.6,duration:3}).to({}, {duration:1})
+ .to('#flash',{opacity:1,duration:.6});
+}
+function hello(){$('#skip').hidden=true;$('#place').textContent='';earth.visible=halo.visible=rocks.visible=A.visible=B.visible=false;cam.position.z=9;gsap.to('#flash',{opacity:0,duration:1.5});
+ $('#livani').style.display='block';$('#livani video').play().catch(()=>{});$('#h1').textContent=`¡Bienvenido al 2027, ${name}!`;show('hello');party='gold'}
+$('#go').onclick=()=>{name=$('#name').value.trim();if(!name)return $('#name').focus();audio();$('#livani video').play().then(()=>$('#livani video').pause()).catch(()=>{});show('');$('#skip').hidden=false;play()};
+$('#name').onkeydown=e=>{if(e.key==='Enter')$('#go').click()};
+$('#skip').onclick=()=>film.progress(1,false);
+$('#toWish').onclick=()=>{party=false;mode='wish';show('wish')};
+$('#text').oninput=()=>tone(700+Math.random()*500,.15,.02);
+
+// ---- Deseo ----
+const db=SUPABASE_URL.startsWith('http')&&window.supabase?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
+$('#send').onclick=async()=>{const deseo=$('#text').value.trim(),err=$('#err');if(!deseo){err.textContent='Escribe tu deseo antes de enviarlo.';return}
+ $('#send').disabled=true;err.textContent='Enviando…';
+ try{if(!db)throw Error('config');const {error}=await db.from('deseos').insert({nombre:name,deseo});if(error)throw error}
+ catch(e){err.textContent=e.message==='config'?'Falta configurar la base de datos (config.js).':'No se pudo guardar. Tu texto sigue aquí: inténtalo otra vez.';$('#send').disabled=false;return}
+ $('#letter').textContent=deseo;show('fly');[523,659,784,1047,1319].forEach((f,i)=>tone(f,1.5,.08,'sine',f*1.5,1+i*.7));
+ gsap.timeline().set('#env',{opacity:0}).set('#letter',{y:200})
+ .to('#letter',{y:0,duration:1.5}).to('#letter',{scaleY:.55,rotateX:25,duration:.8}).to('#env',{opacity:1,duration:.8}).to('#letter',{y:170,duration:1}).set('#letter',{opacity:0})
+ .to('#flap',{rotateX:0,duration:.8}).to('#env',{y:-30,duration:.8,yoyo:true,repeat:1}).to('#env',{scale:0,filter:'brightness(3)',duration:1})
+ .set('#star',{opacity:1,x:0,y:0}).to('#star',{x:innerWidth*.6,y:-innerHeight*.6,scale:.1,duration:2.2,ease:'power3.in',onUpdate(){const b=$('#star').getBoundingClientRect();spark(b.x+7,b.y+7,3,45,2)}})
+ .set('#star',{opacity:0}).to('#sent',{opacity:1,duration:1}).call(()=>$('#party').hidden=false)};
+
+// ---- Fuegos, confeti y lluvia dorada ----
+const fx=$('#fx'),c=fx.getContext('2d');let bits=[];
+function spark(x,y,n,hue,v){for(let i=0;i<n;i++){const a=Math.random()*7,s=Math.random()*v;bits.push({x,y,vx:Math.cos(a)*s,vy:Math.sin(a)*s,l:60+R(20),col:`hsl(${hue},100%,70%)`,s:2.5,g:.03})}}
+$('#party').onclick=()=>{mode='party';party='fire';$('#h2').textContent=`¡Feliz Año Nuevo 2027, ${name}!`;show('feast')};
+$('#toMeme').onclick=()=>{party=false;mode='meme';music();show('meme');cuy.visible=true;cam.position.z=8;
+ gsap.from(cuy.scale,{x:0,y:0,z:0,duration:1,ease:'elastic.out'});gsap.to(cam.position,{z:6.5,duration:1.2,yoyo:true,repeat:5});
+ gsap.to(eyes.map(e=>e.scale),{y:.15,duration:.12,yoyo:true,repeat:-1,repeatDelay:1.3});
+ gsap.timeline({delay:6}).to(hands[0].userData.l.material,{opacity:0,duration:1.5}).to(hands[1].userData.l.scale,{x:2.4,y:1.2,duration:1},'<')
+ .call(()=>{$('#six').hidden=true;$('#end').hidden=false;party='fire';tone(523,1,.2,'square',1047)})};
+$('#share').onclick=()=>{const t='Mira mi viaje al 2027 '+location.href;navigator.share?navigator.share({text:t}).catch(()=>{}):open('https://wa.me/?text='+encodeURIComponent(t))};
+
+let n=0;
+function loop(ms){requestAnimationFrame(loop);const t=ms/1000;n++;
+ stars.rotation.z=t*.004;galaxy.rotation.z=t*.05;A.rotation.y=B.rotation.y=t*.3;
+ if(rocks.visible){rocks.rotation.y=t*.5;rocks.children.forEach(m=>{const u=m.userData;m.position.copy(u.d).multiplyScalar(boom.r<2.1?boom.r:2+(boom.r-2)*u.k);m.rotation.x=t*u.k*3})}
+ if(cuy.visible){const s=Math.sin(t*7);hands[0].position.y=-.3+s*.45;hands[1].position.y=-.3-s*.45;cuy.rotation.z=s*.05;cuy.position.y=-.4}
+ ren.render(scene,cam);
+ if(party==='fire'&&n%(low?45:25)===0){spark(Math.random()*innerWidth,Math.random()*innerHeight*.55,low?50:110,Math.random()*360,4);noise(.6,.25,2500)}
+ if(party){bits.push({x:Math.random()*innerWidth,y:-5,vx:R(.3),vy:1.5,l:300,col:party==='fire'&&n%2?`hsl(${Math.random()*360},90%,65%)`:'#ffcf5a',s:party==='fire'?5:2,g:0})}
+ c.clearRect(0,0,fx.width,fx.height);bits=bits.filter(p=>p.l-->0);bits.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=p.g;c.globalAlpha=Math.min(1,p.l/40);c.fillStyle=p.col;c.fillRect(p.x,p.y,p.s,p.s)})}
+function size(){ren.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.fov=cam.aspect<1?72:50;cam.updateProjectionMatrix();fx.width=innerWidth;fx.height=innerHeight}
+addEventListener('resize',size);size();requestAnimationFrame(loop);
+</script></body></html>
