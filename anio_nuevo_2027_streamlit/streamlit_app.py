@@ -6,14 +6,11 @@ st.set_page_config(page_title="Un nuevo universo te espera · 2027", page_icon="
 
 ROOT = Path(__file__).parent
 BASE = ROOT if (ROOT / "index.html").exists() else ROOT / "anio_nuevo_2027"
-admin = "admin" in st.query_params
 
 def read(name):
     return (BASE / name).read_text(encoding="utf-8")
 
-html = read("admin/index.html" if admin else "index.html")
-src = "../config.js" if admin else "config.js"
-html = html.replace(f'<script src="{src}"></script>', f"<script>{read('config.js')}</script>")
+html = read("index.html").replace('<script src="config.js"></script>', f"<script>{read('config.js')}</script>")
 
 # Dentro de Streamlit no hay rutas relativas: las imágenes y el video van incrustados
 for name, mime in [("earth.jpg", "image/jpeg"), ("moon.jpg", "image/jpeg"),

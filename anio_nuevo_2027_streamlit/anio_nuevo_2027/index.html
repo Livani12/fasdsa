@@ -5,9 +5,9 @@
 :root{--gold:#ffcf5a;--violet:#7a48e8;--blue:#0b1a4a}
 *{box-sizing:border-box;margin:0}html,body{height:100%;overflow:hidden;background:#02030a;color:#fff;font:300 17px/1.5 Outfit,sans-serif}
 canvas{position:fixed;inset:0}#fx{pointer-events:none;z-index:1}
-section{position:fixed;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:center;gap:18px;text-align:center;padding:24px 20px 180px;overflow:auto}
+section{position:fixed;inset:0;z-index:2;display:none;flex-direction:column;align-items:center;justify-content:safe center;gap:18px;text-align:center;padding:24px 20px 180px;overflow:auto}
 section.on{display:flex}section>*{flex-shrink:0;max-width:640px}
-h1,h2{font:800 clamp(1.6rem,6vw,3.2rem)/1.2 Unbounded,sans-serif;text-shadow:0 0 24px var(--violet)}
+h1,h2{font:800 clamp(1.5rem,min(6vw,6.5vh),3.2rem)/1.2 Unbounded,sans-serif;text-shadow:0 0 24px var(--violet)}
 .gold{color:var(--gold);text-shadow:0 0 18px #ffab2e}
 input,textarea,button{font:inherit;border-radius:12px;padding:12px 18px}
 input{background:#0b1a4acc;color:#fff;border:1px solid var(--violet);text-align:center;width:min(320px,100%)}
@@ -33,13 +33,12 @@ textarea:focus{transform:rotate(-.6deg) scale(1.02)}
 <section id="load" class="on"><h2>Preparando tu universo…</h2></section>
 <section id="start"><h1>Un nuevo universo te espera</h1><input id="name" maxlength="40" placeholder="Escribe tu nombre" aria-label="Tu nombre"><button id="go">Comenzar viaje</button></section>
 <section id="hello"><h1 class="gold" id="h1"></h1><p>Un nuevo año, un nuevo comienzo y un universo lleno de posibilidades</p><button id="toWish">Escribir mi deseo</button></section>
-<section id="wish"><h2>Escribe una meta o un deseo para este 2027</h2><textarea id="text" maxlength="1000" aria-label="Tu deseo" placeholder="Querido universo…"></textarea><p>El creador de la página recibirá tu deseo de forma privada.</p><p id="err" class="gold" role="alert"></p><button id="send">Enviar mi deseo al universo</button></section>
+<section id="wish"><h2>Escribe una meta o un deseo para este 2027</h2><textarea id="text" maxlength="1000" aria-label="Tu deseo" placeholder="Querido universo… (Livani también leerá tu deseo)"></textarea><p id="err" class="gold" role="alert"></p><button id="send">Enviar mi deseo al universo</button></section>
 <section id="fly"><div id="env"><div id="letter"></div><div id="flap"></div></div><h2 id="sent" style="opacity:0;font-size:1.3rem">Tu deseo ya está viajando por el universo. Ahora depende de ti hacerlo realidad</h2><button id="party" hidden>Celebrar el Año Nuevo</button></section>
 <section id="feast"><div id="big">2027</div><h2 id="h2"></h2><p>Que este nuevo año esté lleno de salud, felicidad, nuevas oportunidades y sueños cumplidos. Que cada meta que te propongas se convierta en una realidad y que nunca te falten motivos para sonreír</p><button id="toMeme">Hay una sorpresa más</button></section>
 <section id="meme" style="justify-content:flex-start;padding-top:70px"><h2 id="six" class="gold">¿Six… seven?</h2><div id="end" hidden><h2>¡Adiós, 2026! ¡Bienvenido, 2027!</h2><p style="margin:14px"><button onclick="location.reload()">Reiniciar</button> <button id="share">Compartir</button></p></div></section>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
 <script src="config.js"></script>
 <script>
 const $=s=>document.querySelector(s), R=(a=1)=>(Math.random()-.5)*2*a;
@@ -112,11 +111,10 @@ $('#toWish').onclick=()=>{party=false;mode='wish';show('wish')};
 $('#text').oninput=()=>tone(700+Math.random()*500,.15,.02);
 
 // ---- Deseo ----
-const db=SUPABASE_URL.startsWith('http')&&window.supabase?supabase.createClient(SUPABASE_URL,SUPABASE_KEY):null;
 $('#send').onclick=async()=>{const deseo=$('#text').value.trim(),err=$('#err');if(!deseo){err.textContent='Escribe tu deseo antes de enviarlo.';return}
  $('#send').disabled=true;err.textContent='Enviando…';
- try{if(!db)throw Error('config');const {error}=await db.from('deseos').insert({nombre:name,deseo});if(error)throw error}
- catch(e){err.textContent=e.message==='config'?'Falta configurar la base de datos (config.js).':'No se pudo guardar. Tu texto sigue aquí: inténtalo otra vez.';$('#send').disabled=false;return}
+ try{if(!SHEET_URL.startsWith('https://'))throw Error('config');const r=await fetch(SHEET_URL,{method:'POST',body:JSON.stringify({nombre:name,deseo})});if(!(await r.json()).ok)throw Error('hoja')}
+ catch(e){err.textContent=e.message==='config'?'Falta pegar la URL de Apps Script en config.js.':'No se pudo guardar. Tu texto sigue aquí: inténtalo otra vez.';$('#send').disabled=false;return}
  $('#letter').textContent=deseo;show('fly');[523,659,784,1047,1319].forEach((f,i)=>tone(f,1.5,.08,'sine',f*1.5,1+i*.7));
  gsap.timeline().set('#env',{opacity:0}).set('#letter',{y:200})
  .to('#letter',{y:0,duration:1.5}).to('#letter',{scaleY:.55,rotateX:25,duration:.8}).to('#env',{opacity:1,duration:.8}).to('#letter',{y:170,duration:1}).set('#letter',{opacity:0})
